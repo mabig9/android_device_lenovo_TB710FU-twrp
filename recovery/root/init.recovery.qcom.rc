@@ -1,0 +1,103 @@
+# Copyright (c) 2017-2018,2020-2021 The Linux Foundation. All rights reserved.
+# SPDX-License-Identifier: BSD-3-Clause
+#
+# TB520FU (lapis, SM8650) recovery init
+
+# SELinux stays enforcing (setenforce is neverallow'd for every domain); only
+# the recovery domain is permissive (sepolicy/twrp_recovery.te). init itself
+# is enforcing, so sysfs/proc writes that need extra labels are not done here
+# (brightness is set by TWRP, the USB role is left to the dwc3 driver so USB
+# OTG host mode keeps working).
+# /system/bin/bootstrap/linker64 (needed by servicemanager) is shipped in the
+# ramdisk: init may not create dirs under /system.
+
+on init
+    setprop sys.usb.configfs 1
+    setprop prepdecrypt.setpatch true
+    # CPU temperature for the status bar (/tmp/cpu_temp -> cpuss-0). Run it
+    # synchronously: TWRP checks the path once at startup.
+    exec u:r:recovery:s0 root root -- /system/bin/sh /system/bin/cpu_temp_link.sh
+
+on fs
+    wait /dev/block/platform/soc/${ro.boot.bootdevice}
+    symlink /dev/block/platform/soc/${ro.boot.bootdevice} /dev/block/bootdevice
+    chmod 0660 /dev/qseecom
+    chown system drmrpc /dev/qseecom
+
+    # Start the TZ / keymint stack right away: its kernel modules (qseecom_proxy,
+    # smcinvoke) are loaded in first stage, and TWRP attempts metadata
+    # decryption only once, right after its own module loading, so these must
+    # be up before then (waiting for twrp.modules.loaded was ~2 s too late).
+    # qseecomd / keymint / spdaemon / sec_nvm need persist (stock fstab options).
+    # The keymint TA reads the secure file system through qseecomd's drmfs
+    # listener, which requires /mnt/vendor/persist in /proc/mounts.
+    mkdir /mnt/vendor 0755 root root
+    exec u:r:recovery:s0 root root -- /system/bin/sh /system/bin/mount_persist.sh
+
+    # keymint registers with servicemanager (TWRP would only start it later)
+    start servicemanager
+    start vendor.qseecomd
+    start vendor.health-default
+    start vendor.boot-qti
+    start vendor.spdaemon
+    start vendor.sec_nvm
+
+on property:twrp.modules.loaded=true
+    # ADSP brings up the PMIC glink (battery / charger / USB role)
+    start load-adsp
+    setprop twrp.module.handler_done true
+
+on property:vendor.sys.listeners.registered=true
+    # keymint's TZ session calls back into qseecomd listeners; started any
+    # earlier its smcinvoke callbacks time out and IKeyMintDevice never registers.
+    # Re-check persist right before (TWRP's own /persist handling at startup
+    # can leave it unmounted).
+    exec u:r:recovery:s0 root root -- /system/bin/sh /system/bin/mount_persist.sh
+    start vendor.keymint-qti
+    start vendor.keymint-spu-qti
+    # gatekeeper must not hit TZ while keymint initialises (see script)
+    start start_gatekeeper
+
+on property:vendor.twrp.gatekeeper.start=1
+    start vendor.gatekeeper_default
+
+on property:ro.crypto.state=encrypted && property:ro.boot.dynamic_partitions=true
+    start prepdecrypt
+
+# TWRP's init.recovery.logd.rc (imported before this file) has no "logd"
+# control socket, so logd tried to create /dev/socket/logd itself, which
+# SELinux denies now that logd runs enforcing. Same service plus the socket,
+# as in system/logging/logd/logd.rc.
+service logd /system/bin/logd
+    override
+    class core
+    socket logd stream 0666 root root
+    socket logdr seqpacket 0666 root root
+    socket logdw dgram+passcred 0222 root root
+    file /proc/kmsg r
+    file /dev/kmsg w
+    user root
+    group root
+    capabilities SYSLOG AUDIT_CONTROL SETGID SETUID
+    seclabel u:r:logd:s0
+
+service load-adsp /system/bin/load-adsp.sh
+    user root
+    group root
+    disabled
+    oneshot
+    seclabel u:r:recovery:s0
+
+service start_gatekeeper /system/bin/sh /system/bin/start_gatekeeper.sh
+    user root
+    group root
+    disabled
+    oneshot
+    seclabel u:r:recovery:s0
+
+service prepdecrypt /system/bin/prepdecrypt.sh
+    user root
+    group root
+    disabled
+    oneshot
+    seclabel u:r:recovery:s0
