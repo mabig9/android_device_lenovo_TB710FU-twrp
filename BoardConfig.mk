@@ -4,7 +4,8 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # Lenovo Xiaoxin Pad Pro GT / Yoga Tab (TB710FU, topaz) - SM8650 (pineapple)
-# Based on the stock ZUI_17.5.10.362_260719_ROW firmware.
+# Based on the stock TB710FU_ROW_OPEN_USER_Q00019.0_A16_ZUI_17.5.04.082_ST_260817
+# firmware.
 #
 
 DEVICE_PATH := device/lenovo/TB710FU
@@ -61,7 +62,8 @@ BOARD_KERNEL_CMDLINE := androidboot.selinux=permissive
 # the vintf check. TARGET_PREBUILT_KERNEL is not used: combined with
 # TW_LOAD_VENDOR_MODULES it trips a make syntax bug in vendor/twrp/build/tasks/kernel.mk.
 
-# Partitions (sizes from stock rawprogram*.xml and super LP metadata)
+# Partitions (sizes from the stock GPT, gpt_main*.bin, and the super LP
+# metadata, super_1.img; the stock logical partitions are ext4, not erofs)
 BOARD_FLASH_BLOCK_SIZE := 262144
 BOARD_BOOTIMAGE_PARTITION_SIZE := 100663296
 BOARD_INIT_BOOT_IMAGE_PARTITION_SIZE := 8388608
@@ -70,9 +72,9 @@ BOARD_DTBOIMG_PARTITION_SIZE := 25165824
 BOARD_RECOVERYIMAGE_PARTITION_SIZE := 104857600
 BOARD_HAS_LARGE_FILESYSTEM := true
 
-BOARD_SUPER_PARTITION_SIZE := 23622320128
+BOARD_SUPER_PARTITION_SIZE := 20401094656
 BOARD_SUPER_PARTITION_GROUPS := qti_dynamic_partitions
-BOARD_QTI_DYNAMIC_PARTITIONS_SIZE := 23618125824
+BOARD_QTI_DYNAMIC_PARTITIONS_SIZE := 19318964224
 BOARD_QTI_DYNAMIC_PARTITIONS_PARTITION_LIST := \
     odm \
     product \
@@ -83,11 +85,11 @@ BOARD_QTI_DYNAMIC_PARTITIONS_PARTITION_LIST := \
     vendor_dlkm
 
 BOARD_USERDATAIMAGE_FILE_SYSTEM_TYPE := f2fs
-BOARD_VENDORIMAGE_FILE_SYSTEM_TYPE := erofs
-BOARD_PRODUCTIMAGE_FILE_SYSTEM_TYPE := erofs
-BOARD_SYSTEM_EXTIMAGE_FILE_SYSTEM_TYPE := erofs
-BOARD_ODMIMAGE_FILE_SYSTEM_TYPE := erofs
-BOARD_VENDOR_DLKMIMAGE_FILE_SYSTEM_TYPE := erofs
+BOARD_VENDORIMAGE_FILE_SYSTEM_TYPE := ext4
+BOARD_PRODUCTIMAGE_FILE_SYSTEM_TYPE := ext4
+BOARD_SYSTEM_EXTIMAGE_FILE_SYSTEM_TYPE := ext4
+BOARD_ODMIMAGE_FILE_SYSTEM_TYPE := ext4
+BOARD_VENDOR_DLKMIMAGE_FILE_SYSTEM_TYPE := ext4
 BOARD_SYSTEM_DLKMIMAGE_FILE_SYSTEM_TYPE := ext4
 TARGET_COPY_OUT_VENDOR := vendor
 TARGET_COPY_OUT_ODM := odm
@@ -130,10 +132,11 @@ TARGET_SYSTEM_PROP += $(DEVICE_PATH)/system.prop
 TARGET_VENDOR_PROP += $(DEVICE_PATH)/vendor.prop
 
 # Verified Boot
-# Signed with the AOSP testkey_rsa4096 (pubkey sha1 2597c218...), the key the
-# 096 ABL of the resigned ROM trusts. Note: stock vbmeta chains "recovery"
-# (rollback location 1) to Lenovo's own key (sha1 8fcb864f...), which is not
-# available. Stock recovery rollback index is 1.
+# Signed with the AOSP testkey_rsa4096 (pubkey sha1 2597c218...). The stock
+# vbmeta chains "recovery" (rollback location 1) to Lenovo's own key (sha1
+# 8fcb864f...); the testkey-resigned firmware (LTBox) chains it to the
+# testkey, so the locked bootloader boots this image. Stock recovery
+# rollback index is 1.
 BOARD_AVB_ENABLE := true
 BOARD_AVB_RECOVERY_KEY_PATH := external/avb/test/data/testkey_rsa4096.pem
 BOARD_AVB_RECOVERY_ALGORITHM := SHA256_RSA4096
@@ -154,20 +157,22 @@ BOARD_USES_METADATA_PARTITION := true
 # (twrp-common's HIDL qcom_decrypt rc files are not used)
 TW_USE_FSCRYPT_POLICY := 2
 
-# Display: TB710FU panel (nt36532 tianma/boe 3K, dual DSI 2x1472x1840)
-# is natively landscape 2944x1840, so the framebuffer needs no rotation.
-# The Novatek touch controller reports portrait coordinates, so swap X/Y and
-# flip Y (values from nfe613920-cmyk/android_device_lenovo_TB710FU commit
-# 29b871c "Fix default orientation and inverted touch"; verify on device).
+# Display: TB710FU panel nt36532_wqhd_dual_dsi_dsc_vid (stock dtbo: dual DSI,
+# 2 x 1600x2000, DSC, 120 Hz) is natively landscape 3200x2000, like the
+# TB520FU panel, so the framebuffer needs no rotation. Backlight: external
+# controller, qcom,mdss-brightness-max-level 4095.
+# Touch: Novatek nt36532_ts (loaded by the stock vendor_boot). The TB520FU
+# swap/flip values are kept as a starting point; TODO verify on the device.
 TW_THEME := landscape_hdpi
 TW_ROTATION := 0
 RECOVERY_TOUCHSCREEN_SWAP_XY := true
 RECOVERY_TOUCHSCREEN_FLIP_X := false
 RECOVERY_TOUCHSCREEN_FLIP_Y := true
 TW_FRAMERATE := 60
+# TODO verify the backlight node on the device (TB520FU value)
 TW_BRIGHTNESS_PATH := "/sys/class/backlight/panel0-backlight/brightness"
-TW_MAX_BRIGHTNESS := 2047
-TW_DEFAULT_BRIGHTNESS := 800
+TW_MAX_BRIGHTNESS := 4095
+TW_DEFAULT_BRIGHTNESS := 1600
 TW_SCREEN_BLANK_ON_BOOT := true
 TW_INPUT_BLACKLIST := "hbtp_vm"
 
