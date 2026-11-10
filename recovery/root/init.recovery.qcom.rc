@@ -1,7 +1,7 @@
 # Copyright (c) 2017-2018,2020-2021 The Linux Foundation. All rights reserved.
 # SPDX-License-Identifier: BSD-3-Clause
 #
-# TB520FU (lapis, SM8650) recovery init
+# TB710FU (topaz, SM8650) recovery init
 
 # SELinux stays enforcing (setenforce is neverallow'd for every domain); only
 # the recovery domain is permissive (sepolicy/twrp_recovery.te). init itself

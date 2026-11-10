@@ -1,4 +1,4 @@
-ro.display.series=TB520FU
+ro.display.series=TB710FU
 ro.product.board=pineapple
 ro.board.platform=pineapple
 sys.usb.controller=a600000.dwc3

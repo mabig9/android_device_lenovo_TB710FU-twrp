@@ -3,11 +3,11 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 #
-# Lenovo Yoga Tab Plus (TB520FU, lapis) - SM8650 (pineapple)
+# Lenovo Xiaoxin Pad Pro GT / Yoga Tab (TB710FU, topaz) - SM8650 (pineapple)
 # Based on the stock ZUI_17.5.10.362_260719_ROW firmware.
 #
 
-DEVICE_PATH := device/lenovo/TB520FU
+DEVICE_PATH := device/lenovo/TB710FU
 
 # For building with minimal manifest
 ALLOW_MISSING_DEPENDENCIES := true
@@ -154,10 +154,10 @@ BOARD_USES_METADATA_PARTITION := true
 # (twrp-common's HIDL qcom_decrypt rc files are not used)
 TW_USE_FSCRYPT_POLICY := 2
 
-# Display: TB520FU panel (nt36532 tianma/boe 3K, dual DSI 2x1472x1840)
+# Display: TB710FU panel (nt36532 tianma/boe 3K, dual DSI 2x1472x1840)
 # is natively landscape 2944x1840, so the framebuffer needs no rotation.
 # The Novatek touch controller reports portrait coordinates, so swap X/Y and
-# flip Y (values from nfe613920-cmyk/android_device_lenovo_TB520FU commit
+# flip Y (values from nfe613920-cmyk/android_device_lenovo_TB710FU commit
 # 29b871c "Fix default orientation and inverted touch"; verify on device).
 TW_THEME := landscape_hdpi
 TW_ROTATION := 0
@@ -178,7 +178,7 @@ TW_LOAD_VENDOR_MODULES := "qcom_pil_info.ko qmi_helpers.ko qcom_smd.ko qcom_glin
 TW_LOAD_VENDOR_MODULES_EXCLUDE_GKI := true
 
 # TWRP specific build flags
-TW_DEVICE_VERSION ?= TB520FU
+TW_DEVICE_VERSION ?= TB710FU
 TW_EXCLUDE_APEX := true
 TW_EXCLUDE_DEFAULT_USB_INIT := true
 TW_EXTRA_LANGUAGES := true

@@ -1,4 +1,4 @@
-# TB520FU recovery fstab (DRAFT)
+# TB710FU recovery fstab (DRAFT)
 # /data and /metadata options are replaced with the exact stock values from
 # vendor/etc/fstab.qcom by scripts/extract_blobs.sh.
 

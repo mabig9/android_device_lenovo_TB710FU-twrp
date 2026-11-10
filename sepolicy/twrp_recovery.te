@@ -1,6 +1,6 @@
-# TB520FU recovery SELinux policy.
+# TB710FU recovery SELinux policy.
 #
-# The locked TB520FU bootloader never passes androidboot.selinux=permissive
+# The locked TB710FU bootloader never passes androidboot.selinux=permissive
 # and "neverallow * kernel:security setenforce" rules out switching at
 # runtime, so SELinux is enforcing for the whole recovery session.
 #
