@@ -2,7 +2,6 @@
 # SPDX-License-Identifier: BSD-3-Clause-Clear
 
 service vendor.boot-qti /vendor/bin/hw/android.hardware.boot-service.qti
-    seclabel u:r:recovery:s0
     class early_hal
     user root
     group root

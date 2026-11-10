@@ -470,22 +470,17 @@ subsystem mem_buf_vm
 /dev/msm_npu             0644   system     system
 
 # USB role switch
-/sys/class/dual_role_usb/*  data_role   0660    system  system
-/sys/class/dual_role_usb/*  power_role  0660    system  system
-/sys/class/dual_role_usb/*  mode        0660    system  system
+/sys/class/dual_role_usb/*	data_role	0660	system	system
+/sys/class/dual_role_usb/*	power_role	0660	system	system
+/sys/class/dual_role_usb/*	mode		0660	system	system
 
-/sys/class/typec/port0      data_role   0660    system  usb
-/sys/class/typec/port0      power_role  0660    system  usb
-/sys/class/typec/port0      port_type   0660    system  usb
-/sys/class/typec/port0-partner  accessory_mode  0440    system  usb
-
-/sys/class/typec/port1      data_role   0660    system  usb
-/sys/class/typec/port1      power_role  0660    system  usb
-/sys/class/typec/port1      port_type   0660    system  usb
-/sys/class/typec/port1-partner  accessory_mode  0440    system  usb
+/sys/class/typec/port0		data_role	0660	system	usb
+/sys/class/typec/port0		power_role	0660	system	usb
+/sys/class/typec/port0		port_type	0660	system	usb
+/sys/class/typec/port0-partner	accessory_mode	0440	system	usb
 
 # USB Dynamic Disable
-/sys/bus/platform/devices/a600000.ssusb dynamic_disable 0220    root    usb
+/sys/bus/platform/devices/a600000.ssusb	dynamic_disable	0220	root	usb
 
 # USB autosuspend/wakeup settings
 /sys/bus/usb/devices/*      power/autosuspend          0660  system  usb
@@ -603,7 +598,6 @@ subsystem mem_buf_vm
 /sys/devices/platform/soc/*.i2c/i2c-*/*-*/iio:device*   in_temp_scale                   0664    system  system
 /sys/devices/platform/soc/*.i2c/i2c-*/*-*/iio:device*   in_temp_scale_available         0664    system  system
 
-/dev/block/platform/soc/1d84000.ufshc/by-name/devinfo   0660   system     system
 # devcoredump data attributes
 /sys/class/devcoredump/devcd*                           data                            0600    system  system
 
@@ -612,9 +606,3 @@ subsystem mem_buf_vm
 
 # Q2SPI UWB device
 /dev/q2spiuwb    0660    uwb    uwb
-
-
-# Add olympia keyboard LED BT support.
-/sys/devices/virtual/misc/uhid/*/input/*/* brightness  0666  system system
-# Add lapis olympia usb input device
-/sys/devices/platform/soc/a600000.ssusb/a600000.dwc3/xhci-hcd.2.auto/usb1/1-1/1-1:1.0/*/input/*/* brightness   0777  system system
