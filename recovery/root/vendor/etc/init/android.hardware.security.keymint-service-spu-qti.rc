@@ -5,10 +5,11 @@
 on init && property:ro.boot.product.vendor.sku=pineapple
     enable vendor.keymint-spu-qti
 
-on init && property:ro.boot.product.vendor.sku=niobe
+on init && property:ro.product.device=niobe
     enable vendor.keymint-spu-qti
 
 service vendor.keymint-spu-qti /vendor/bin/hw/android.hardware.security.keymint-service-spu-qti
+    seclabel u:r:recovery:s0
     disabled
     class early_hal
     user system
