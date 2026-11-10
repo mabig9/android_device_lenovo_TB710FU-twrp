@@ -17,7 +17,8 @@ $(call inherit-product, $(SRC_TARGET_DIR)/product/virtual_ab_ota/launch_with_ven
 # Shipping API level (UKQ1 / Android 14)
 PRODUCT_SHIPPING_API_LEVEL := 34
 
-# Kernel: stock GKI 6.1.138-android14-11 from boot.img, only needed by the
+# Kernel: stock GKI 6.1.157-android14-11 from the TB710FU boot.img (ZUI
+# 17.5.04.082), only needed by the
 # vintf check (recovery.img itself carries no kernel)
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/prebuilt/kernel:kernel
