@@ -22,23 +22,16 @@ Vendor parts from `TB710FU_ROW_OPEN_USER_Q00019.0_A16_ZUI_17.5.04.082_ST_260817`
 
 ## Status
 
-Tested on one TB710FU (PRC board, locked bootloader, green state) running
-ZUI 17.5.04.082 ROW (LTBox testkey, slot a) and PixelOS 17 (slot b).
+Tested on one TB710FU (PRC board, locked bootloader) with ZUI 17.5.04.082 (LTBox) and PixelOS 17.
 
-- [x] Boots with the bootloader locked (testkey_rsa4096, rollback index 1)
+- [x] Boot with a locked bootloader
 - [x] Display, touch, brightness
-- [x] Battery / CPU temperature
-- [x] Decryption (FBE + metadata): no lock screen and PIN (ZUI); no lock screen (PixelOS)
-- [x] ADB, MTP
-- [x] ADB sideload, from the GUI (Advanced > ADB Sideload) and with `adb shell twrp sideload`
-- [x] Backup and restore of boot and recovery images, and of data (PixelOS, enforcing)
-- [x] A/B ROM zip installation from ADB sideload (PixelOS full OTA to the other slot), then
-      Advanced > Flash Current TWRP to put TWRP on the new slot's recovery
-- [x] Format Data
-- [x] Reboot to system, recovery and bootloader; power off (GUI and `twrp reboot`)
-- [x] Clock and time zone (follows the Android time zone after decryption)
-- [x] USB-OTG (FAT32 stick: plugged in while running and before boot, mount, file manager, backup)
-- [ ] Other firmware versions, ROW boards, unlocked bootloaders
+- [x] Decryption (FBE, PIN)
+- [x] ADB, MTP, sideload
+- [x] Backup / restore
+- [x] A/B ROM zip install
+- [x] USB OTG
+- [ ] ROW boards, other firmware, unlocked bootloaders
 
 ## Known issues
 
