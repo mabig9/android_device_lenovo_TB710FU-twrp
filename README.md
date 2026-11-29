@@ -30,11 +30,13 @@ ZUI 17.5.04.082 ROW (LTBox testkey, slot a) and PixelOS 17 (slot b).
 - [x] Battery / CPU temperature
 - [x] Decryption (FBE + metadata): no lock screen and PIN (ZUI); no lock screen (PixelOS)
 - [x] ADB, MTP
-- [x] ADB sideload from the GUI (Advanced > ADB Sideload)
-- [x] Backup and restore of boot and recovery images
+- [x] ADB sideload, from the GUI (Advanced > ADB Sideload) and with `adb shell twrp sideload`
+- [x] Backup and restore of boot and recovery images, and of data (PixelOS, enforcing)
+- [x] A/B ROM zip installation from ADB sideload (PixelOS full OTA to the other slot), then
+      Advanced > Flash Current TWRP to put TWRP on the new slot's recovery
 - [x] Format Data
-- [x] Reboot to system and to bootloader
-- [ ] Backup and restore of data / super, ROM zip installation
+- [x] Reboot to system, recovery and bootloader; power off (GUI and `twrp reboot`)
+- [x] Clock and time zone (follows the Android time zone after decryption)
 - [ ] USB-OTG
 - [ ] Other firmware versions, ROW boards, unlocked bootloaders
 
@@ -44,29 +46,39 @@ ZUI 17.5.04.082 ROW (LTBox testkey, slot a) and PixelOS 17 (slot b).
   other slot was never written: factory TB710FU units leave the firmware
   partitions of slot b empty, and the device then only comes back through
   EDL. Check the other slot before switching.
-- `adb shell twrp sideload` installs the package twice and the recovery
-  restarts afterwards (TWRP common code). The GUI sideload is not affected.
-- The clock runs about 14 hours behind (time offset taken from
-  `/data/vendor/time`). Only the backup folder names are affected.
+- An A/B ROM zip writes the other slot including its `recovery`, so that slot
+  gets the ROM's stock recovery. Before rebooting, run Advanced > Flash Current
+  TWRP (it copies the running TWRP to the other slot's recovery), or turn on
+  "Automatically Reflash TWRP after flashing a ROM" in the settings first.
 - `recovery.fstab` mounts the logical partitions as ext4 (stock layout).
 
 ## Build it yourself
 
 - [TWRP-Test/platform_manifest_twrp_aosp](https://github.com/TWRP-Test/platform_manifest_twrp_aosp) (`twrp-16.0`)
-- TWRP itself (`bootable/recovery`) is the
+- TWRP itself (`bootable/recovery`) is
+  [mabig9/android_bootable_recovery](https://github.com/mabig9/android_bootable_recovery),
+  a copy of the
   [lenovo-sm8650 fork](https://github.com/lenovo-sm8650/android_bootable_recovery)
   `android-16.0` (landscape button layout, CPU temperature through a symlink,
-  Noto Sans CJK, Korean), unmodified, commit `e233b797`.
+  Noto Sans CJK, Korean) at commit `e233b797`, plus four fixes on the branch
+  `android-16.0-TB710FU`:
+  - `ors: Install a sideloaded package only once`
+  - `twrpinstall: Keep SIGPIPE ignored after a sideload` (`twrp sideload`
+    killed the recovery after the install)
+  - `data: Follow the Android time zone after decryption` (TWRP showed the
+    right time in its default US Central zone)
+  - `partition: Wait for the USB switch when disabling MTP` (the GUI sideload
+    sometimes never connected because adbd came back)
 - `.repo/local_manifests/TB710FU.xml`:
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
 <manifest>
-  <remote name="lenovo-sm8650" fetch="https://github.com/lenovo-sm8650" />
+  <remote name="mabig9" fetch="https://github.com/mabig9" />
 
   <remove-project name="android_bootable_recovery" />
 
-  <project name="android_bootable_recovery" path="bootable/recovery" remote="lenovo-sm8650" revision="android-16.0" />
+  <project name="android_bootable_recovery" path="bootable/recovery" remote="mabig9" revision="android-16.0-TB710FU" />
 </manifest>
 ```
 
