@@ -37,4 +37,6 @@
 
 # Removable storage
 /external_sd    auto    /dev/block/mmcblk0p1                            /dev/block/mmcblk0  flags=display="MicroSD";storage;wipeingui;removable
-/usb_otg        auto    /dev/block/sdg1                                 /dev/block/sdg      flags=fsflags=utf8;display="USB OTG";storage;wipeingui;removable
+# USB OTG by sysfs path: TWRP picks the stick up from uevents and lists each of its
+# partitions. A fixed /dev/block/sdg1 only works when the stick is in at boot.
+/usb_otg        auto    /devices/platform/soc/a600000.ssusb/a600000.dwc3/xhci-hcd*          flags=fsflags=utf8;display="USB OTG";storage;wipeingui;removable
