@@ -37,7 +37,7 @@ ZUI 17.5.04.082 ROW (LTBox testkey, slot a) and PixelOS 17 (slot b).
 - [x] Format Data
 - [x] Reboot to system, recovery and bootloader; power off (GUI and `twrp reboot`)
 - [x] Clock and time zone (follows the Android time zone after decryption)
-- [ ] USB-OTG
+- [x] USB-OTG (FAT32 stick: plugged in while running and before boot, mount, file manager, backup)
 - [ ] Other firmware versions, ROW boards, unlocked bootloaders
 
 ## Known issues
@@ -60,7 +60,7 @@ ZUI 17.5.04.082 ROW (LTBox testkey, slot a) and PixelOS 17 (slot b).
   a copy of the
   [lenovo-sm8650 fork](https://github.com/lenovo-sm8650/android_bootable_recovery)
   `android-16.0` (landscape button layout, CPU temperature through a symlink,
-  Noto Sans CJK, Korean) at commit `e233b797`, plus four fixes on the branch
+  Noto Sans CJK, Korean) at commit `e233b797`, plus these fixes on the branch
   `android-16.0-TB710FU`:
   - `ors: Install a sideloaded package only once`
   - `twrpinstall: Keep SIGPIPE ignored after a sideload` (`twrp sideload`
@@ -69,6 +69,10 @@ ZUI 17.5.04.082 ROW (LTBox testkey, slot a) and PixelOS 17 (slot b).
     right time in its default US Central zone)
   - `partition: Wait for the USB switch when disabling MTP` (the GUI sideload
     sometimes never connected because adbd came back)
+  - `partition: Pick up USB storage from partition uevents and at startup`,
+    `partition: Mount wildcard sub-partitions with the parent's options` and
+    `partition: Take a sysfs path in the twrp.flags device column` (USB OTG
+    found by its sysfs path, partitioned sticks, utf8 names)
 - `.repo/local_manifests/TB710FU.xml`:
 
 ```xml
